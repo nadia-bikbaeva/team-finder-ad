@@ -55,6 +55,16 @@
                data-url="/projects/{{ project.id }}">
                 {% include 'includes/svg/share.html' %}
             </a>
+            {% if request.user.is_authenticated %}
+            <button type="button"
+                    class="project-fav-icon {% if is_favorite %}favorite{% else %}not-favorite{% endif %}"
+                    data-project-id="{{ project.id }}"
+                    data-fav="{% if is_favorite %}true{% else %}false{% endif %}"
+                    aria-label="Добавить в избранное"
+                    title="Добавить в избранное">
+                {% include 'includes/svg/heart.html' %}
+            </button>
+            {% endif %}
             {% if user.id == project.owner.id %}
                 <a href="/projects/{{ project.id }}/edit" class="black-button">
                     {% include 'includes/svg/pen.html' %}
@@ -110,5 +120,6 @@
         </div>
     </div>
 </div>
+{% include 'includes/project-fav-toggle.js' %}
 {% endblock %}
 {% endwith %}

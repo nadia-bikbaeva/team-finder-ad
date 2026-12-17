@@ -46,5 +46,15 @@
             {% endif %}
         </div>
         {% endwith %}
+        {% if request.user.is_authenticated %}
+        <button type="button"
+                class="project-fav-icon {% if project.id in favorite_ids %}favorite{% else %}not-favorite{% endif %}"
+                data-project-id="{{ project.id }}"
+                data-fav="{% if project.id in favorite_ids %}true{% else %}false{% endif %}"
+                aria-label="Добавить в избранное"
+                title="Добавить в избранное">
+            {% include 'includes/svg/heart.html' %}
+        </button>
+        {% endif %}
     </div>
 </div>
