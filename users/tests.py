@@ -162,8 +162,10 @@ class UsersViewTests(TestCase):
         for i in range(13):
             User.objects.create_user(f"u{i}@b.ru", "Имя", "Фамилия", "password")
         response = self.client.get("/users/list/")
-        self.assertEqual(len(response.context["page_obj"].object_list), 12)
-        self.assertEqual(response.context["page_obj"].paginator.num_pages, 2)
+        page = response.context["page_obj"]
+        self.assertEqual(len(page.object_list), 12)
+        self.assertEqual(page.paginator.num_pages, 2)
+        self.assertEqual(page.object_list[0].email, "u12@b.ru")
 
     def test_user_detail_context(self):
         response = self.client.get(f"/users/{self.maria.pk}/")

@@ -42,7 +42,7 @@ def logout_view(request):
 
 
 def user_list(request):
-    participants = User.objects.order_by("id")
+    participants = User.objects.order_by("-id")
     active_skill = request.GET.get("skill") or None
     if active_skill:
         participants = participants.filter(skills__name=active_skill)

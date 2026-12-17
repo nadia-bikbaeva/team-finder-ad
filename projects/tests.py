@@ -33,11 +33,21 @@ class ProjectModelTests(TestCase):
 class ProjectFormTests(TestCase):
     def test_github_url_host_validation(self):
         form = ProjectForm(
-            data={"name": "П", "description": "", "github_url": "https://gitlab.com/x", "status": "open"}
+            data={
+                "name": "П",
+                "description": "",
+                "github_url": "https://gitlab.com/x",
+                "status": "open",
+            }
         )
         self.assertIn("github_url", form.errors)
         form = ProjectForm(
-            data={"name": "П", "description": "", "github_url": "https://github.com/u/r", "status": "open"}
+            data={
+                "name": "П",
+                "description": "",
+                "github_url": "https://github.com/u/r",
+                "status": "open",
+            }
         )
         self.assertTrue(form.is_valid(), form.errors)
 

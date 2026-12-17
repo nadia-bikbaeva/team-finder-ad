@@ -56,6 +56,13 @@ class Command(BaseCommand):
             (olga, f"Учебный проект {i}", f"Описание учебного проекта номер {i}.")
             for i in range(1, 13)
         ]
+        projects.append(
+            (
+                users["admin@example.com"],
+                "Проект платформы",
+                "Служебный проект команды платформы.",
+            )
+        )
         created = []
         for owner, name, description in projects:
             project, _ = Project.objects.get_or_create(
