@@ -41,16 +41,17 @@ class UserModelTests(TestCase):
 
 class RegisterFormTests(TestCase):
     def test_register_creates_user_with_hashed_password(self):
-        form = RegisterForm(
-            data={
+        response = self.client.post(
+            "/users/register/",
+            {
                 "name": "Анна",
                 "surname": "Смирнова",
                 "email": "anna@b.ru",
                 "password": "secret123",
-            }
+            },
         )
-        self.assertTrue(form.is_valid(), form.errors)
-        user = form.save()
+        self.assertEqual(response.status_code, 302)
+        user = User.objects.get(email="anna@b.ru")
         self.assertTrue(user.check_password("secret123"))
         self.assertTrue(user.avatar.name)
 
@@ -232,13 +233,13 @@ class UsersViewTests(TestCase):
         )
         self.assertEqual(response.status_code, 403)
 
-    def test_skill_add_anonymous_forbidden(self):
+    def test_skill_add_anonymous_redirected_to_login(self):
         response = self.client.post(
             f"/users/{self.maria.pk}/skills/add/",
             json.dumps({"name": "Go"}),
             content_type="application/json",
         )
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 302)
 
     def test_skill_remove(self):
         self.client.login(email="maria@b.ru", password="password")

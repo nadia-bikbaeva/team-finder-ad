@@ -18,5 +18,5 @@ urlpatterns = [
         views.skill_remove,
         name="skill_remove",
     ),
-    path("<int:pk>/", views.user_detail, name="detail"),
+    path("<int:user_id>/", views.user_detail, name="detail"),
 ]

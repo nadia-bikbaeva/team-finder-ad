@@ -123,7 +123,7 @@ class ProjectsViewTests(TestCase):
 
     def test_complete_project(self):
         url = f"/projects/{self.project.pk}/complete/"
-        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertEqual(self.client.post(url).status_code, 302)
         self.client.login(email="ivan@b.ru", password="password")
         self.assertEqual(self.client.post(url).status_code, 403)
         self.client.login(email="maria@b.ru", password="password")
@@ -136,7 +136,7 @@ class ProjectsViewTests(TestCase):
 
     def test_toggle_participate(self):
         url = f"/projects/{self.project.pk}/toggle-participate/"
-        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertEqual(self.client.post(url).status_code, 302)
         self.client.login(email="ivan@b.ru", password="password")
         self.assertEqual(
             self.client.post(url).json(), {"status": "ok", "participant": True}
@@ -149,7 +149,7 @@ class ProjectsViewTests(TestCase):
 
     def test_toggle_favorite_and_favorites_page(self):
         url = f"/projects/{self.project.pk}/toggle-favorite/"
-        self.assertEqual(self.client.post(url).status_code, 403)
+        self.assertEqual(self.client.post(url).status_code, 302)
         self.client.login(email="ivan@b.ru", password="password")
         self.assertEqual(
             self.client.post(url).json(), {"status": "ok", "favorite": True}

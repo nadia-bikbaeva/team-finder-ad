@@ -10,18 +10,19 @@ from django.core.files.base import ContentFile
 from django.db import models
 from PIL import Image, ImageDraw, ImageFont
 
-AVATAR_COLORS = [
-    (214, 226, 240),
-    (222, 236, 221),
-    (240, 229, 214),
-    (233, 222, 236),
-    (220, 232, 235),
-    (238, 233, 210),
-]
+from core.constants import (
+    ABOUT_MAX_LENGTH,
+    AVATAR_COLORS,
+    AVATAR_SIZE,
+    PHONE_MAX_LENGTH,
+    SKILL_NAME_MAX_LENGTH,
+    USER_NAME_MAX_LENGTH,
+    USER_SURNAME_MAX_LENGTH,
+)
 
 
 def generate_avatar(name):
-    size = 256
+    size = AVATAR_SIZE
     img = Image.new("RGB", (size, size), random.choice(AVATAR_COLORS))
     draw = ImageDraw.Draw(img)
     letter = (name or "?")[0].upper()
@@ -45,10 +46,14 @@ def generate_avatar(name):
 
 
 class Skill(models.Model):
-    name = models.CharField(max_length=124, unique=True)
+    name = models.CharField(
+        max_length=SKILL_NAME_MAX_LENGTH, unique=True, verbose_name="Название навыка"
+    )
 
     class Meta:
         ordering = ["name"]
+        verbose_name = "Навык"
+        verbose_name_plural = "Навыки"
 
     def __str__(self):
         return self.name
@@ -79,22 +84,39 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractBaseUser, PermissionsMixin):
-    email = models.EmailField(unique=True)
-    name = models.CharField(max_length=124)
-    surname = models.CharField(max_length=124)
-    avatar = models.ImageField(upload_to="avatars/")
+    email = models.EmailField(unique=True, verbose_name="Электронная почта")
+    name = models.CharField(max_length=USER_NAME_MAX_LENGTH, verbose_name="Имя")
+    surname = models.CharField(
+        max_length=USER_SURNAME_MAX_LENGTH, verbose_name="Фамилия"
+    )
+    avatar = models.ImageField(upload_to="avatars/", verbose_name="Аватар")
     # При регистрации телефон не вводится, поэтому допускаем NULL до заполнения профиля
-    phone = models.CharField(max_length=12, unique=True, null=True, blank=True)
-    github_url = models.URLField(blank=True)
-    about = models.TextField(max_length=256, blank=True)
-    is_active = models.BooleanField(default=True)
-    is_staff = models.BooleanField(default=False)
-    skills = models.ManyToManyField(Skill, blank=True, related_name="users")
+    phone = models.CharField(
+        max_length=PHONE_MAX_LENGTH,
+        unique=True,
+        null=True,
+        blank=True,
+        verbose_name="Телефон",
+    )
+    github_url = models.URLField(blank=True, verbose_name="Ссылка на GitHub")
+    about = models.TextField(
+        max_length=ABOUT_MAX_LENGTH, blank=True, verbose_name="О себе"
+    )
+    is_active = models.BooleanField(default=True, verbose_name="Активный пользователь")
+    is_staff = models.BooleanField(default=False, verbose_name="Администратор")
+    skills = models.ManyToManyField(
+        Skill, blank=True, related_name="users", verbose_name="Навыки"
+    )
 
     objects = UserManager()
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = ["name", "surname"]
+
+    class Meta:
+        ordering = ["-id"]
+        verbose_name = "Пользователь"
+        verbose_name_plural = "Пользователи"
 
     def __str__(self):
         return f"{self.name} {self.surname}"
